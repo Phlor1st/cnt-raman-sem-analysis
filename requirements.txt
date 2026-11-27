@@ -1,0 +1,13 @@
+numpy
+scipy
+pandas
+matplotlib
+scikit-image
+pillow
+openpyxl
+roifile
+streamlit
+altair
+# только для other/ (код курсовой):
+ramanspy
+lmfit

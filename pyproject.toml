@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "Q"]
+ignore = ["N803", "N806"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cnt"]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
