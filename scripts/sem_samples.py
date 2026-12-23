@@ -14,7 +14,8 @@ import pandas as pd
 
 from cnt import plots
 from cnt.samples import find_sem_files, load_samples
-from cnt.sem import measure_image, read_sem
+from cnt.sem import read_sem
+from cnt.sem_checks import process_image
 from cnt.stats import compare_samples, summarize_diameters
 
 N_BOOT = 5000
@@ -30,7 +31,7 @@ def collect_sections(folder):
             print('пропуск', os.path.basename(path), '- образец не задан')
             continue
         img, px, _ = read_sem(path)
-        table = measure_image(img, px)
+        table = process_image(img, px)
         table = table[table.keep].copy()
         table['frame'] = frame
         table['sample'] = sample

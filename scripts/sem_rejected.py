@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from cnt import plots  # noqa: F401 (общее оформление графиков)
-from cnt.sem import measure_image, read_sem
+from cnt.sem import read_sem
+from cnt.sem_checks import process_image
 
 N_COLS = 6
 WINDOW_NM = 300
@@ -48,7 +49,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     name = os.path.basename(path).rsplit('.', 1)[0].split('_')[-1]
     img, px, _ = read_sem(path)
-    table = measure_image(img, px)
+    table = process_image(img, px)
     shown = table[table.reason.isin(SHOWN)].sort_values('reason')
     print(name + ': принято', table.keep.sum(), ', показано отброшенных',
           len(shown))

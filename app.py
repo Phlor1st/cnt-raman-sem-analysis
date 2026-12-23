@@ -29,7 +29,8 @@ from cnt.samples import (
     save_regimes,
     save_samples,
 )
-from cnt.sem import measure_image, read_sem
+from cnt.sem import read_sem
+from cnt.sem_checks import process_image
 from cnt.stats import get_boot_medians, get_mean_sd, summarize_by_sample
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -55,7 +56,9 @@ METRICS = {
 REGIME_LABELS = {'sample': 'образец', 'temp_c': 'T, °C',
                  'time_h': 'время, ч', 'c2h2_g_h': 'C2H2, г/ч',
                  'ferrocene_g_h': 'ферроцен, г/ч', 'note': 'примечание'}
-PEAK_LABELS = {'Dp': 'D′', 'DDpp': 'D+D″', 'DDp': 'D+D′'}
+PEAK_LABELS = {'Dp': 'D′', 'DDpp': 'D+D″', 'DDp': 'D+D′',
+               'Fe2O3': 'гематит 1320', 'aD': 'аморфный D',
+               'aG': 'аморфный G'}
 SUMMARY_METRICS = ['ID_IG', 'AD_AG', 'AD3_AG', 'I2D_IG']
 GREY = '#9aa0a6'
 ACCENT = '#1f6feb'
@@ -106,7 +109,7 @@ def process_spectrum(path, mtime, laser, zero, bg, try_d4):
 def process_frame(path, mtime, elong_min):
     """Таблица сечений одного снимка (кэшируется)."""
     img, px, _ = read_sem(path)
-    return measure_image(img, px, elong_min=elong_min), px
+    return process_image(img, px, elong_min=elong_min), px
 
 
 @st.cache_data(show_spinner=False)

@@ -22,6 +22,10 @@ DIP_OFFSET = 0.10    # если провал не посередине (посе
 SPREAD_MAX = 1.0     # (Q75 - Q25) / медиана D2 по 15 профилям вдоль оси
 FOCUS_MIN = 0.60     # локальная резкость, доля от медианы по кадру
 D_MAX_NM = 80.0      # верхняя граница фильтра Сато, толще - не меряем
+# Столбцы пустой таблицы, когда на снимке ничего не найдено.
+EMPTY_COLUMNS = (
+    'fwhm', 'dj', 'dip', 'dip_offset', 'spread', 'inside', 'seg_len_nm', 'cy',
+    'cx', 'ny', 'nx', 'focus', 'elong', 'reason', 'keep')
 # Тег TIFF, в который SM-50 пишет параметры съёмки текстом.
 SEM_TAG = 34682
 
@@ -217,7 +221,7 @@ def get_focus_map(img, nm_per_px, window_nm=40.0):
     smooth = ndi.gaussian_filter(img, 1.0)
     grad2 = ndi.sobel(smooth, 0) ** 2 + ndi.sobel(smooth, 1) ** 2
     focus = ndi.gaussian_filter(grad2, window_nm / nm_per_px)
-    return focus / np.median(focus)
+    return focus / max(np.median(focus), 1e-9)
 
 
 def is_inside(shape, center, normal, along_half, half_width):
@@ -320,6 +324,10 @@ def measure_image(img, nm_per_px, elong_min=ELONG_MIN, d_max_nm=D_MAX_NM,
         along = np.array([normal[1], -normal[0]])
         order = np.argsort((coords - center) @ along)
         segments.append(coords[order])
+    if not rows:   # на снимке нет ни одного участка оси
+        table = pd.DataFrame(columns=list(EMPTY_COLUMNS))
+        table['keep'] = table['keep'].astype(bool)
+        return (table, segments) if return_segments else table
     table = pd.DataFrame(rows)
     table['elong'] = table.seg_len_nm / table.dj
     reasons = []
