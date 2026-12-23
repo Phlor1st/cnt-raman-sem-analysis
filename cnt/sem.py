@@ -41,6 +41,9 @@ def read_sem(path):
     hfw_nm = float(match.group(1)) * UNITS_NM[match.group(2)]
     width = int(meta.get('ResolutionX', image.size[0]))
     height = int(meta.get('ResolutionY', image.size[1]))
+    # Часть снимков сохранена в цвете с одинаковыми каналами.
+    if image.mode != 'L' and len(image.getbands()) > 1:
+        image = image.convert('L')
     img = np.asarray(image, dtype=float)[:height, :width]
     return img, hfw_nm / width, meta
 

@@ -23,6 +23,9 @@ OLD_REGIME_COLUMNS = {'образец': 'sample', 'T, °C': 'temp_c',
                       'ферроцен, г/ч': 'ferrocene_g_h',
                       'примечание': 'note'}
 
+# Текстовые столбцы regimes.csv, остальные - числа.
+TEXT_COLUMNS = ('sample', 'date', 'note')
+
 # Снимки 13131-13142 - образец 13.10 (архив M1310), 13143-13157 - 15.10.
 # Спектры О.А. от 02.11.2026 названы по префиксу образца.
 DEFAULT_SAMPLES = {
@@ -95,11 +98,11 @@ def load_regimes():
     regimes = pd.read_csv(REGIMES_FILE, dtype=str)
     regimes = regimes.rename(columns=OLD_REGIME_COLUMNS)
     for column in regimes.columns:
-        if column not in ('sample', 'note'):
+        if column not in TEXT_COLUMNS:
             regimes[column] = pd.to_numeric(regimes[column], errors='coerce')
     if 'note' not in regimes:
         regimes['note'] = ''
-    return regimes.fillna({'note': ''})
+    return regimes.fillna({'note': '', 'date': ''})
 
 
 def save_regimes(regimes):
@@ -141,10 +144,19 @@ def get_frame_number(path):
 
 
 def find_sem_files(folder, rules, mag='50000X'):
-    """Снимки нужного увеличения: (путь, кадр, образец)."""
+    """Снимки нужного увеличения: (путь, кадр, образец).
+
+    Ищет и в подпапках. Если снимок с тем же именем лежит в нескольких
+    местах (серые копии в gray/), берётся ближайший к folder.
+    """
     files = []
-    pattern = os.path.join(folder, '*' + mag + '*.tif*')
-    for path in sorted(glob.glob(pattern)):
+    pattern = os.path.join(glob.escape(folder), '**', '*' + mag + '*.tif*')
+    paths = glob.glob(pattern, recursive=True)
+    paths.sort(key=lambda path: (path.count(os.sep), path))
+    unique = {}
+    for path in paths:
+        unique.setdefault(os.path.basename(path), path)
+    for path in sorted(unique.values()):
         frame = get_frame_number(path)
         files.append((path, frame, get_sem_sample(frame, rules)))
     return files

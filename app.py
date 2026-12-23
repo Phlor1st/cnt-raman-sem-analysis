@@ -572,7 +572,7 @@ def show_config_tab(rules, regimes):
     config = {}
     for column in regimes.columns:
         label = REGIME_LABELS.get(column, column)
-        if column in ('sample', 'note'):
+        if column in ('sample', 'date', 'note'):
             config[column] = label
         else:
             config[column] = st.column_config.NumberColumn(label,

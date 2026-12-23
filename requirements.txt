@@ -8,6 +8,8 @@ openpyxl
 roifile
 streamlit
 altair
+PySide6
+scikit-learn
 # только для other/ (код курсовой):
 ramanspy
 lmfit

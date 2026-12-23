@@ -426,5 +426,7 @@ def load_spectrum(path):
         data = np.loadtxt(path)
     except ValueError:
         data = np.loadtxt(path, skiprows=1)
+    if data.ndim != 2 or data.shape[1] < 2:
+        raise ValueError('в файле нет двух столбцов чисел')
     data = data[np.argsort(data[:, 0])]
     return data[:, 0], data[:, 1]
